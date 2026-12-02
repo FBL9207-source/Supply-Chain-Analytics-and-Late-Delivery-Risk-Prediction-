@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6eee9">
+  <title>Predict Delivery Risk | Supply Chain Intelligence</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="subpage prediction-page">
+<div class="site-frame">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 7.5h11v9H3zM14 10.5h4l3 3.5v2.5h-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M6 10.5h5M6 13h5" stroke="#ff8a4d" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="7" cy="18" r="1.7" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="18" cy="18" r="1.7" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+      <span class="brand-name">SUPPLY<span>CHAIN</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a class="active" href="{{ url_for('predict') }}">Prediction</a>
+    </nav>
+    <a class="topbar-button" href="{{ url_for('home') }}">Back to home</a>
+  </header>
+
+  <main>
+    <section class="prediction-section" id="prediction">
+      <div class="section-heading">
+        <div>
+          <p class="section-eyebrow">DELIVERY RISK ANALYSIS</p>
+          <h2>Check your delivery risk</h2>
+          <p class="section-description">
+            Add the order information below. The model will estimate whether the
+            delivery is at risk of arriving late.
+          </p>
+        </div>
+        <div class="section-number">01 <span>/ PREDICT</span></div>
+      </div>
+
+      <div class="prediction-card">
+        <div class="card-topline">
+          <div>
+            <p class="card-kicker">ORDER INFORMATION</p>
+            <h3>Enter order details</h3>
+          </div>
+          <span class="secure-pill"><i></i> Prediction workspace</span>
+        </div>
+        <p class="form-help" id="form-help">
+          All fields are required. Choose a category and complete each value before
+          requesting a prediction.
+        </p>
+
+        {% if error %}
+          <div class="notice notice-error" role="alert">{{ error }}</div>
+        {% endif %}
+        {% if prediction %}
+          <div
+            class="notice prediction-result {% if 'Yes' in prediction %}risk-high{% else %}risk-low{% endif %}"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="result-indicator" aria-hidden="true"></span>
+            <div>
+              <p class="result-label">MODEL PREDICTION</p>
+              <p class="result-value">{{ prediction }}</p>
+            </div>
+          </div>
+        {% endif %}
+
+        <form action="{{ url_for('predict') }}" method="post">
+          <div class="field-grid">
+            <div class="field">
+              <label for="order-date">Order date</label>
+              <input
+                id="order-date"
+                name="order_date"
+                type="date"
+                required
+                value="{{ form_values.get('order_date', '') if form_values else '' }}"
+                aria-describedby="form-help"
+              >
+            </div>
+
+            {% for column in input_columns if column not in order_date_components %}
+              {% set field_value = form_values.get(column, '') if form_values else '' %}
+              <div class="field">
+                <label for="field-{{ loop.index }}">
+                  {{ column|replace('_', ' ')|title }}
+                </label>
+
+                {% if column in numeric_columns %}
+                  <input
+                    id="field-{{ loop.index }}"
+                    name="{{ column }}"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    required
+                    value="{{ field_value }}"
+                    placeholder="Enter a number"
+                    aria-describedby="form-help"
+                  >
+                {% else %}
+                  <select
+                    id="field-{{ loop.index }}"
+                    name="{{ column }}"
+                    required
+                    aria-describedby="form-help"
+                  >
+                    <option value="">Choose a category</option>
+                    {% for option in category_options.get(column, []) %}
+                      <option value="{{ option }}" {% if field_value == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <button class="submit-button" type="submit">
+              Predict delivery risk <span aria-hidden="true">→</span>
+            </button>
+            <button class="reset-button" type="reset">Clear form</button>
+          </div>
+        </form>
+
+        <p class="privacy-note">
+          This result is a model-based estimate and should be used as decision-support
+          information, not as a guarantee.
+        </p>
+      </div>
+    </section>
+  </main>
+
+</div>
+</body>
+</html>

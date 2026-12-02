@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6eee9">
+  <title>Prediction Result | Supply Chain Intelligence</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="subpage result-page">
+<div class="site-frame">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 7.5h11v9H3zM14 10.5h4l3 3.5v2.5h-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M6 10.5h5M6 13h5" stroke="#ff8a4d" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="7" cy="18" r="1.7" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="18" cy="18" r="1.7" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+      <span class="brand-name">SUPPLY<span>CHAIN</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a class="active" href="{{ url_for('predict') }}">Prediction</a>
+    </nav>
+    <a class="topbar-button" href="{{ url_for('predict') }}">New prediction</a>
+  </header>
+
+  <main>
+    <section class="prediction-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-eyebrow">DELIVERY RISK ANALYSIS</p>
+          <h2>Your prediction is ready</h2>
+          <p class="section-description">
+            Review the risk score, order details, and suggested next steps.
+          </p>
+        </div>
+        <div class="section-number">02 <span>/ RESULT</span></div>
+      </div>
+
+      <div class="prediction-card">
+        <div class="card-topline">
+          <div>
+            <p class="card-kicker">MODEL RESULT</p>
+            <h3>Late delivery risk</h3>
+          </div>
+          <span class="secure-pill"><i></i> Prediction complete</span>
+        </div>
+
+        <div
+          class="notice prediction-result {% if risk_detected %}risk-high{% else %}risk-low{% endif %}"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="result-indicator" aria-hidden="true"></span>
+          <div>
+            <p class="result-label">
+              {% if risk_detected %}RISK DETECTED{% else %}NO RISK DETECTED{% endif %}
+            </p>
+            <p class="result-value">{{ prediction }}</p>
+          </div>
+        </div>
+
+        <section class="result-score {% if risk_detected %}risk-high{% else %}risk-low{% endif %}" aria-labelledby="score-title">
+          <div class="score-heading">
+            <div>
+              <p class="card-kicker">MODEL SCORE</p>
+              <h3 id="score-title">Estimated late-delivery probability</h3>
+            </div>
+            <p class="score-value">{{ risk_probability_percent }}<span>%</span></p>
+          </div>
+          <div
+            class="score-track"
+            role="progressbar"
+            aria-label="Estimated late-delivery probability"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="{{ risk_probability_percent }}"
+          >
+            <span style="width: {{ risk_probability_percent }}%"></span>
+          </div>
+          <p class="score-note">
+            This is a model estimate, not a calibrated guarantee or a delivery-time estimate.
+          </p>
+        </section>
+
+        <div class="result-insight-grid">
+          <section class="result-panel" aria-labelledby="meaning-title">
+            <p class="card-kicker">WHAT THIS MEANS</p>
+            <h3 id="meaning-title">
+              {% if risk_detected %}Review this order proactively{% else %}No elevated risk was flagged{% endif %}
+            </h3>
+            <p>
+              {% if risk_detected %}
+                The model classified this order as at risk. The score signals that it
+                deserves attention; it does not identify a specific cause of delay.
+              {% else %}
+                The model did not classify this order as at risk based on the submitted
+                information. Continue normal tracking and reassess if the status changes.
+              {% endif %}
+            </p>
+          </section>
+
+          <section class="result-panel" aria-labelledby="actions-title">
+            <p class="card-kicker">RECOMMENDED NEXT STEPS</p>
+            <h3 id="actions-title">
+              {% if risk_detected %}Check, coordinate, communicate{% else %}Keep the delivery on track{% endif %}
+            </h3>
+            <ol class="action-list">
+              {% if risk_detected %}
+                <li>Check the latest carrier and fulfillment updates for missed scans or handoff delays.</li>
+                <li>Confirm the current delivery estimate with the carrier or operations team.</li>
+                <li>If the ETA has changed, notify the customer and share the latest confirmed update.</li>
+              {% else %}
+                <li>Continue monitoring dispatch, transit, and delivery tracking events.</li>
+                <li>Confirm the delivery estimate against the carrier's latest tracking update.</li>
+                <li>Run a new assessment if the order status or shipping details change.</li>
+              {% endif %}
+            </ol>
+          </section>
+        </div>
+
+        <section class="order-summary" aria-labelledby="summary-title">
+          <div class="summary-heading">
+            <p class="card-kicker">SUBMITTED ORDER</p>
+            <h3 id="summary-title">Details used for this assessment</h3>
+          </div>
+          <dl class="summary-grid">
+            {% for label, value in order_summary %}
+              <div class="summary-item">
+                <dt>{{ label }}</dt>
+                <dd>{{ value }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </section>
+
+        <p class="privacy-note">
+          This risk score is not an explanation of the cause, a guarantee, or a delivery ETA.
+          Use current carrier updates and operational judgment to make decisions.
+        </p>
+
+        <div class="hero-actions">
+          <a class="primary-button" href="{{ url_for('predict') }}">
+            Make another prediction <b aria-hidden="true">→</b>
+          </a>
+          <a class="reset-button" href="{{ url_for('home') }}">Return to home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6eee9">
+  <title>Supply Chain Intelligence | Late Delivery Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="landing-page">
+<div class="site-frame">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 7.5h11v9H3zM14 10.5h4l3 3.5v2.5h-7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M6 10.5h5M6 13h5" stroke="#ff8a4d" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="7" cy="18" r="1.7" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="18" cy="18" r="1.7" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+      <span class="brand-name">SUPPLY<span>CHAIN</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="active" href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('predict') }}">Prediction</a>
+    </nav>
+    <a class="topbar-button" href="{{ url_for('predict') }}">Predict now <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i> DELIVERY RISK, MADE CLEAR</p>
+        <h1>Know the risk.<br>Deliver <span>smarter.</span></h1>
+        <p class="hero-description">
+          Complete 15 required order inputs, including an order date, to get a
+          delivery-risk estimate, a clear order summary, and practical next steps.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-button" href="{{ url_for('predict') }}">
+            Start a prediction <b aria-hidden="true">→</b>
+          </a>
+          <span class="hero-caption">Decision support, not a guaranteed delivery date.</span>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong>15</strong><span>Required inputs</span></div>
+          <div class="stat"><strong>01</strong><span>Calendar date</span></div>
+          <div class="stat"><strong>03</strong><span>Practical next steps</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" role="img" aria-label="Global logistics port, cargo ship, truck and warehouse">
+        <div class="visual-tag"><i></i> CONNECTING GLOBAL DELIVERY</div>
+        <div class="visual-bottom">
+          <span>GLOBAL LOGISTICS</span>
+          <span>PLAN · TRACK · DELIVER</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</body>
+</html>
